@@ -1,0 +1,7 @@
+num_or;immatriculation;marque;modele;client;code_intervention;date_entree;date_promise;etape_actuelle;statut;date_sortie;commentaire;prix_estime_ttc;montant_pieces_ht;montant_mo_ht;montant_ttc
+OR-2026-0201;AN-001-AA;Renault;Twingo;Cas 1;PLAQUETTES;2026-12-14 08:00;2026-12-14 18:00;RESTITUE;Restitué;2026-12-14 10:30;étape Diagnostic sautée;285.00;140.00;97.50;285.00
+OR-2026-0202;AN-002-BB;Peugeot;108;Cas 2;VIDANGE;2026-12-14 09:00;2026-12-14 12:00;RESTITUE;Restitué;2026-12-14 10:15;restitué sans contrôle ni facturation;132.00;;;
+OR-2026-0203;AN-003-CC;Citroën;C1;Cas 3;PNEUS;2026-12-14 10:00;2026-12-13 10:00;;En cours;;date promise avant l'entrée;462.00;;;
+OR-2026-0204;AN-004-DD;Fiat;500;Cas 4;TURBO;2026-12-14 10:00;2026-12-15 10:00;;En cours;;intervention hors barème;;;;
+OR-2026-0205;AN-005-EE;Opel;Corsa;Cas 5;VIDANGE;2026-12-15 08:00;2026-12-15 12:00;REPARATION;En cours;;étape inconnue + fin avant début;132.00;;;
+OR-2026-0206;AN-006-FF;Seat;Ibiza;Cas 7;VIDANGE;2026-12-15 09:30;2026-12-15 14:00;;En cours;;OR créé sans aucun mouvement;132.00;;;

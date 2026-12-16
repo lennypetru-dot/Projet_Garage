@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Flux de l&#x27;atelier – Garage Atelier – Suivi des véhicules</title><style>/* Feuille de style intégrée dans les deux pages HTML (aucune dépendance externe) */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f3f4f6; color: #202124; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #1f3864; color: #fff; }
+header h1 { margin: 2px 0 0; font-size: 22px; }
+.garage { font-size: 13px; opacity: .8; }
+.nav { color: #1f3864; background: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+.meta { padding: 6px 24px; font-size: 12px; color: #5f6368; background: #e8eaed; }
+main { padding: 16px 24px; }
+footer { padding: 12px 24px; font-size: 11px; color: #5f6368; }
+.legende { margin-bottom: 12px; font-size: 13px; }
+.filtres { margin-bottom: 10px; font-size: 13px; }
+.filtre { margin-left: 6px; padding: 5px 12px; border: 1px solid #1f3864; border-radius: 14px; background: #fff; color: #1f3864; cursor: pointer; font-size: 12px; }
+.filtre.actif { background: #1f3864; color: #fff; }
+.legende .badge { margin-right: 6px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; color: #fff; font-size: 11px; font-weight: bold; }
+/* Page flux */
+/* le nombre de colonnes est fixé par Python (une colonne par étape de config.json) */
+.flux { display: grid; gap: 10px; overflow-x: auto; }
+.colonne { background: #e8eaed; border-radius: 8px; padding: 8px; min-height: 300px; }
+.colonne h2 { font-size: 15px; margin: 4px 4px 10px; display: flex; justify-content: space-between; }
+.compteur { background: #1f3864; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; }
+.carte { background: #fff; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; border-left: 6px solid #999; box-shadow: 0 1px 2px rgba(0,0,0,.15); font-size: 13px; }
+.ligne1 { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 2px; font-size: 12px; white-space: nowrap; }
+.plaque { border: 1px solid #333; border-radius: 3px; padding: 0 3px; font-family: monospace; font-size: 11px; background: #fafafa; white-space: nowrap; }
+.petit { font-size: 11px; color: #5f6368; margin-top: 2px; }
+.badges { margin-top: 6px; }
+.badges .badge { margin-right: 4px; }
+.prix { margin-top: 3px; font-size: 12px; font-weight: bold; color: #1f3864; }
+.alerte { margin-top: 4px; font-size: 11px; color: #a50e0e; font-weight: bold; }
+.vide { color: #9aa0a6; font-style: italic; font-size: 12px; margin: 4px; }
+/* Tableau de bord */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: #fff; border-radius: 8px; padding: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.15); font-size: 13px; color: #5f6368; }
+.kpi .valeur { font-size: 22px; font-weight: bold; color: #1f3864; margin-bottom: 4px; }
+.bloc { background: #fff; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.bloc h2 { font-size: 16px; margin: 0 0 10px; }
+.graphe { width: 100%; max-width: 820px; height: auto; }
+.graphe .theo, .carre.theo { fill: #9aa0a6; background: #9aa0a6; }
+.graphe .reel, .carre.reel { fill: #1f3864; background: #1f3864; }
+.graphe .axe { stroke: #5f6368; }
+.graphe .val { font-size: 11px; text-anchor: middle; fill: #202124; }
+.graphe .etq { font-size: 12px; text-anchor: middle; fill: #202124; }
+.graphes { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+.graphes .graphe .val, .graphes .graphe .etq { font-size: 9px; }
+.graphe .etq-g { font-size: 10px; text-anchor: end; fill: #202124; }
+.graphe .val-g { font-size: 10px; font-weight: bold; fill: #202124; }
+.graphe .courbe { fill: none; stroke: #1f3864; stroke-width: 2; }
+.graphe .point { fill: #1f3864; }
+.carre { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 12px; vertical-align: middle; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { background: #1f3864; color: #fff; text-align: left; padding: 6px 8px; }
+td { border-bottom: 1px solid #e0e0e0; padding: 6px 8px; }
+td.nombre { text-align: right; font-family: monospace; }
+</style></head><body><header><div><div class="garage">Garage Atelier – Suivi des véhicules</div><h1>Flux de l&#x27;atelier</h1></div><a class="nav" href="tableau_de_bord.html">Voir le tableau de bord →</a></header><div class="meta">Page générée le 16/12/2026 18:28 · Calculs à la date du 15/12/2026 10:00</div><main><div class="filtres">Afficher : <button class="filtre actif" data-filtre="tous">Tous</button><button class="filtre" data-filtre="EN_RETARD">En retard</button><button class="filtre" data-filtre="A_RISQUE">À risque</button><button class="filtre" data-filtre="anomalie">Avec anomalie</button></div><div class="legende"><span class="badge" style="background:#1e8e3e">Conforme</span><span class="badge" style="background:#e8a000">Dérive</span><span class="badge" style="background:#d93025">Critique</span><span class="badge" style="background:#1e8e3e">À l&#x27;heure</span><span class="badge" style="background:#e8a000">À risque</span><span class="badge" style="background:#d93025">En retard</span><span class="badge" style="background:#5f6368">Restitué à temps</span><span class="badge" style="background:#a50e0e">Restitué en retard</span></div><div class="flux" style="grid-template-columns:repeat(7,minmax(170px,1fr))"><section class="colonne"><h2>Réception<span class="compteur">1</span></h2><article class="carte" style="border-left-color:#1e8e3e" data-statut="A_L_HEURE" data-anomalie="0"><div class="ligne1"><b>OR-2026-0011</b><span class="plaque">FR-530-OK</span></div><div>Skoda Octavia</div><div class="petit">Plaquettes + disques avant</div><div class="petit">0.50 / 0.25 h dans l&#x27;étape</div><div class="petit">promis le 15/12 18:00 · marge +3.25 h</div><div class="prix">Estimé : 285,00 € TTC</div><div class="badges"><span class="badge" style="background:#1e8e3e">À l&#x27;heure</span><span class="badge" style="background:#d93025">Critique</span></div></article></section><section class="colonne"><h2>Diagnostic<span class="compteur">1</span></h2><article class="carte" style="border-left-color:#d93025" data-statut="EN_RETARD" data-anomalie="0"><div class="ligne1"><b>OR-2026-0009</b><span class="plaque">HB-206-NE</span></div><div>Peugeot 208</div><div class="petit">Diagnostic panne électronique</div><div class="petit">1.50 / 2.00 h dans l&#x27;étape</div><div class="petit">promis le 15/12 14:00 · marge -0.26 h</div><div class="prix">Estimé : 228,00 € TTC</div><div class="badges"><span class="badge" style="background:#d93025">En retard</span></div></article></section><section class="colonne"><h2>Attente pièces<span class="compteur">2</span></h2><article class="carte" style="border-left-color:#d93025" data-statut="EN_RETARD" data-anomalie="1"><div class="ligne1"><b>OR-2026-0007</b><span class="plaque">FT-882-MG</span></div><div>Renault Mégane 3</div><div class="petit">Kit embrayage</div><div class="petit">25.50 / 7.50 h dans l&#x27;étape</div><div class="petit">promis le 14/12 18:00 · marge -10.43 h</div><div class="prix">Estimé : 1 008,00 € TTC</div><div class="badges"><span class="badge" style="background:#d93025">En retard</span><span class="badge" style="background:#d93025">Critique</span></div><div class="alerte">⚠ Attente pièces trop longue (25.5 h)</div></article><article class="carte" style="border-left-color:#1e8e3e" data-statut="A_L_HEURE" data-anomalie="0"><div class="ligne1"><b>OR-2026-0008</b><span class="plaque">DS-415-FC</span></div><div>Ford Focus</div><div class="petit">Kit distribution + pompe à eau</div><div class="petit">9.75 / 7.50 h dans l&#x27;étape</div><div class="petit">promis le 16/12 18:00 · marge +7.85 h</div><div class="prix">Estimé : 846,00 € TTC</div><div class="badges"><span class="badge" style="background:#1e8e3e">À l&#x27;heure</span><span class="badge" style="background:#e8a000">Dérive</span></div></article></section><section class="colonne"><h2>Réparation<span class="compteur">1</span></h2><article class="carte" style="border-left-color:#1e8e3e" data-statut="A_L_HEURE" data-anomalie="0"><div class="ligne1"><b>OR-2026-0013</b><span class="plaque">GL-388-JD</span></div><div>Seat Leon</div><div class="petit">Remplacement 4 pneus</div><div class="petit">0.42 / 1.00 h dans l&#x27;étape</div><div class="petit">promis le 15/12 15:00 · marge +2.12 h</div><div class="prix">Estimé : 462,00 € TTC</div><div class="badges"><span class="badge" style="background:#1e8e3e">À l&#x27;heure</span></div></article></section><section class="colonne"><h2>Contrôle qualité<span class="compteur">1</span></h2><article class="carte" style="border-left-color:#1e8e3e" data-statut="A_L_HEURE" data-anomalie="0"><div class="ligne1"><b>OR-2026-0010</b><span class="plaque">GK-774-SC</span></div><div>Kia Ceed</div><div class="petit">Vidange + filtres</div><div class="petit">0.35 / 0.25 h dans l&#x27;étape</div><div class="petit">promis le 15/12 16:00 · marge +4.25 h</div><div class="prix">Estimé : 132,00 € TTC</div><div class="badges"><span class="badge" style="background:#1e8e3e">À l&#x27;heure</span><span class="badge" style="background:#e8a000">Dérive</span></div></article></section><section class="colonne"><h2>Facturation<span class="compteur">1</span></h2><article class="carte" style="border-left-color:#1e8e3e" data-statut="A_L_HEURE" data-anomalie="0"><div class="ligne1"><b>OR-2026-0012</b><span class="plaque">EZ-169-BW</span></div><div>BMW Série 1</div><div class="petit">Révision constructeur</div><div class="petit">2.35 / 0.25 h dans l&#x27;étape</div><div class="petit">promis le 15/12 12:00 · marge +2.00 h</div><div class="prix">Facturé : 356,40 € TTC</div><div class="badges"><span class="badge" style="background:#1e8e3e">À l&#x27;heure</span><span class="badge" style="background:#d93025">Critique</span></div></article></section><section class="colonne"><h2>Restitué<span class="compteur">6</span></h2><article class="carte" style="border-left-color:#5f6368" data-statut="RESTITUE_A_TEMPS" data-anomalie="1"><div class="ligne1"><b>OR-2026-0006</b><span class="plaque">GA-117-ZT</span></div><div>Toyota Yaris</div><div class="petit">Recharge climatisation</div><div class="petit">promis le 11/12 17:30 · marge +1.45 h</div><div class="prix">Facturé : 100,50 € TTC</div><div class="badges"><span class="badge" style="background:#5f6368">Restitué à temps</span></div><div class="alerte">⚠ Retour en arrière (reprise de travail) (Contrôle qualité -&gt; Réparation)</div></article><article class="carte" style="border-left-color:#a50e0e" data-statut="RESTITUE_EN_RETARD" data-anomalie="1"><div class="ligne1"><b>OR-2026-0003</b><span class="plaque">BX-743-TD</span></div><div>Volkswagen Golf 4 1.9 TDI</div><div class="petit">Kit distribution + pompe à eau</div><div class="petit">promis le 10/12 18:00 · marge -1.80 h</div><div class="prix">Facturé : 864,00 € TTC</div><div class="badges"><span class="badge" style="background:#a50e0e">Restitué en retard</span></div><div class="alerte">⚠ Attente pièces trop longue (20.5 h)</div></article><article class="carte" style="border-left-color:#a50e0e" data-statut="RESTITUE_EN_RETARD" data-anomalie="0"><div class="ligne1"><b>OR-2026-0005</b><span class="plaque">CL-650-VB</span></div><div>Dacia Sandero</div><div class="petit">Révision constructeur</div><div class="petit">promis le 10/12 12:00 · marge -0.45 h</div><div class="prix">Facturé : 339,00 € TTC</div><div class="badges"><span class="badge" style="background:#a50e0e">Restitué en retard</span></div></article><article class="carte" style="border-left-color:#5f6368" data-statut="RESTITUE_A_TEMPS" data-anomalie="0"><div class="ligne1"><b>OR-2026-0004</b><span class="plaque">EK-391-RA</span></div><div>Citroën C3</div><div class="petit">Remplacement 4 pneus</div><div class="petit">promis le 09/12 17:00 · marge +1.25 h</div><div class="prix">Facturé : 462,00 € TTC</div><div class="badges"><span class="badge" style="background:#5f6368">Restitué à temps</span></div></article><article class="carte" style="border-left-color:#5f6368" data-statut="RESTITUE_A_TEMPS" data-anomalie="0"><div class="ligne1"><b>OR-2026-0002</b><span class="plaque">FD-208-PL</span></div><div>Peugeot 308</div><div class="petit">Plaquettes + disques avant</div><div class="petit">promis le 07/12 17:00 · marge +2.60 h</div><div class="prix">Facturé : 311,40 € TTC</div><div class="badges"><span class="badge" style="background:#5f6368">Restitué à temps</span></div></article><article class="carte" style="border-left-color:#5f6368" data-statut="RESTITUE_A_TEMPS" data-anomalie="0"><div class="ligne1"><b>OR-2026-0001</b><span class="plaque">GH-512-KL</span></div><div>Renault Clio 4</div><div class="petit">Vidange + filtres</div><div class="petit">promis le 07/12 12:00 · marge +1.65 h</div><div class="prix">Facturé : 132,00 € TTC</div><div class="badges"><span class="badge" style="background:#5f6368">Restitué à temps</span></div></article></section></div><script>/* Filtres de la page flux : affichage seulement, aucune règle métier.
+   Les statuts (data-statut) et anomalies (data-anomalie) sont écrits par Python. */
+document.querySelectorAll('.filtre').forEach(function (bouton) {
+  bouton.addEventListener('click', function () {
+    var filtre = bouton.dataset.filtre;
+    document.querySelectorAll('.filtre').forEach(function (b) {
+      b.classList.toggle('actif', b === bouton);
+    });
+    document.querySelectorAll('.carte').forEach(function (carte) {
+      var visible = filtre === 'tous' || carte.dataset.statut === filtre ||
+        (filtre === 'anomalie' && carte.dataset.anomalie === '1');
+      carte.style.display = visible ? '' : 'none';
+    });
+  });
+});
+</script></main><footer>Fichiers source :<br>C:\Users\thede\OneDrive\Documenten\projet excel\Projet_Garage\donnees\echange\ordres.csv<br>C:\Users\thede\OneDrive\Documenten\projet excel\Projet_Garage\donnees\echange\mouvements.csv</footer></body></html>

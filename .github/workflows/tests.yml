@@ -1,0 +1,35 @@
+# Tests automatiques : à chaque push, GitHub relance la vérification PEP 8
+# et les tests unitaires du moteur Python. Résultat visible dans l'onglet
+# « Actions » du dépôt (coche verte = tout passe, croix rouge = à corriger).
+name: Tests Python
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer l'outil de vérification PEP 8
+        run: pip install pycodestyle
+
+      - name: Vérifier la norme PEP 8
+        working-directory: python
+        run: python -m pycodestyle main.py garage tests
+
+      - name: Lancer les tests unitaires
+        working-directory: python
+        run: python -m unittest discover -s tests -v
+
+      - name: Générer les pages HTML (contrôle de bout en bout)
+        working-directory: python
+        run: python main.py

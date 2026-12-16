@@ -1,0 +1,5 @@
+num_or;immatriculation;marque;modele;client;code_intervention;date_entree;date_promise;etape_actuelle;statut;date_sortie;commentaire;prix_estime_ttc;montant_pieces_ht;montant_mo_ht;montant_ttc
+OR-2026-0101;AB-123-CD;Renault;Clio 5;M. Test;VIDANGE;2026-12-14 08:00;2026-12-14 12:00;RESTITUE;Restitué;2026-12-14 09:45;;132.00;45.00;65.00;132.00
+OR-2026-0102;AB-456-EF;Peugeot;3008;Mme Test;PNEUS;2026-12-14 13:30;2026-12-14 18:00;RESTITUE;Restitué;2026-12-14 15:09;;462.00;320.00;65.00;462.00
+OR-2026-0103;AB-789-GH;Citroën;C4;M. Essai;PLAQUETTES;2026-12-15 08:00;2026-12-15 17:00;REPARATION;En cours;;;285.00;;;
+OR-2026-0104;AC-321-IJ;Toyota;Corolla;Mme Essai;CLIM;2026-12-15 09:30;2026-12-15 16:00;DIAGNOSTIC;En cours;;;100.50;;;

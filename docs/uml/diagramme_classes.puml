@@ -1,0 +1,207 @@
+@startuml diagramme_classes
+' Diagramme de classes UML 2.x - moteur Python du projet "Suivi atelier garage"
+' Rendu : java -jar plantuml.jar diagramme_classes.puml  (ou extension PlantUML de VS Code)
+
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide empty members
+title Suivi atelier garage - diagramme de classes (paquet garage)
+
+class Configuration {
+  + chemin : Path
+  + dossier : Path
+  + donnees : dict
+  + section(nom : str) : dict | list
+  + chemin_relatif(cle : str) : Path
+  + dossier_donnees(dossier_force : str) : Path
+  + format_date() : str
+  + maintenant() : datetime
+  + codes_etapes() : list[str]
+  + libelle_etape(code : str) : str
+  + libelle(cle : str) : str
+  + regle(cle : str) : float | str
+}
+
+class CalendrierAtelier {
+  + jours_ouvres : set[int]
+  + plages : list[tuple[time, time]]
+  + jours_max : int
+  - _lire_heure(texte : str) : time {static}
+  - _plages_du_jour(jour : date) : list
+  + heures_ouvrees_entre(debut : datetime, fin : datetime) : float
+  + ajouter_heures_ouvrees(debut : datetime, heures : float) : datetime
+}
+
+class OrdreReparation {
+  + num_or : str
+  + immatriculation : str
+  + marque : str
+  + modele : str
+  + client : str
+  + code_intervention : str
+  + date_entree : datetime
+  + date_promise : datetime
+  + mouvements : list[Mouvement]
+  + prix_estime : float [0..1]
+  + montant_ttc : float [0..1]
+  + definir_montants(prix_estime : float, montant_ttc : float)
+  + est_facture() : bool
+  + ajouter_mouvement(mouvement : Mouvement)
+  + dernier_mouvement() : Mouvement
+  + etape_actuelle() : str
+  + est_restitue(etape_finale : str) : bool
+  + date_sortie(etape_finale : str) : datetime
+  + etapes_visitees() : set[str]
+  + nom_vehicule() : str
+}
+
+class Mouvement {
+  + identifiant : str
+  + num_or : str
+  + etape : str
+  + debut : datetime
+  + fin : datetime [0..1]
+  + mecanicien : str
+  + commentaire : str
+  + est_en_cours() : bool
+  + duree_h(calendrier : CalendrierAtelier, maintenant : datetime) : float
+}
+
+class Anomalie {
+  + code : str
+  + num_or : str
+  + detail : str
+}
+
+class ChargeurDonnees {
+  + config : Configuration
+  + dossier : Path
+  + anomalies : list[Anomalie]
+  + ordres : dict[str, OrdreReparation]
+  + charger() : dict[str, OrdreReparation]
+  + fichiers_source() : list[str]
+  - _lire_csv(nom_fichier : str) : list[dict]
+  - _lire_csv_encodage(nom_fichier : str, encodage : str) : list[dict]
+  - _date(texte : str) : datetime
+  - _montant(texte : str) : float {static}
+  - _signaler(code : str, num_or : str, detail : str)
+  - _ajouter_ordre(ligne : dict)
+  - _ajouter_mouvement(ligne : dict)
+}
+
+class RegleDelai {
+  + config : Configuration
+  + calendrier : CalendrierAtelier
+  + bareme : dict
+  + ordre_etapes : list[str]
+  + finale : str
+  + coefficients : dict
+  + definir_coefficients(coefficients : dict)
+  + temps_prevu(code_intervention : str, etape : str) : float
+  + temps_theorique(code_intervention : str, etape : str) : float
+  + etapes_requises(code_intervention : str) : list[str]
+  + rang(etape : str) : int
+  + ecart_relatif(temps_reel : float, temps_theo : float) : float {static}
+  + statut_ecart(temps_reel : float, temps_theo : float) : str
+  + temps_reels(ordre : OrdreReparation, maintenant : datetime) : dict
+  + heures_restantes(ordre : OrdreReparation, maintenant : datetime) : float
+  + fin_prevue(ordre : OrdreReparation, maintenant : datetime) : datetime
+  + marge_h(fin_prevue : datetime, date_promise : datetime) : float
+  + statut_delai(ordre : OrdreReparation, marge : float) : str
+  + detecter_anomalies(ordre : OrdreReparation, maintenant : datetime) : list[Anomalie]
+  - _etapes_sautees(ordre : OrdreReparation) : list[Anomalie]
+  - _reprises(ordre : OrdreReparation) : list[Anomalie]
+  - _attente_longue(ordre : OrdreReparation, maintenant : datetime) : list[Anomalie]
+}
+
+class ResultatOR {
+  + ordre : OrdreReparation
+  + fin_prevue : datetime
+  + marge : float
+  + statut_delai : str
+  + etapes : dict
+  + anomalies : list[Anomalie]
+  + action : str
+  + statut_etape_actuelle() : str
+}
+
+class AnalyseurAtelier {
+  + config : Configuration
+  + regle : RegleDelai
+  + ordres : dict[str, OrdreReparation]
+  + maintenant : datetime
+  + resultats : list[ResultatOR]
+  + coefficients : dict
+  + analyser() : list[ResultatOR]
+  + calculer_coefficients() : dict
+  - _ajouter_ratios(ratios : dict, ordre : OrdreReparation)
+  - _borner(coef : float) : float
+  + presents() : list[ResultatOR]
+  + restitues() : list[ResultatOR]
+  + statistiques_etapes() : dict
+  + etape_goulot(stats : dict) : tuple
+  + ecarts_termines() : list[float]
+  + nb_derives() : int
+  + kpi() : dict
+  + priorites() : list[ResultatOR]
+  + ca_par_jour() : list[tuple[date, float]]
+  - _jour_etape(ordre : OrdreReparation, etape : str) : date {static}
+  + charge_mecaniciens() : dict[str, float]
+  + toutes_anomalies(anomalies_chargement : list) : list[Anomalie]
+  - _analyser_or(ordre : OrdreReparation) : ResultatOR
+  - _detail_etapes(ordre : OrdreReparation) : dict
+  - _action(resultat : ResultatOR) : str
+  - _cumuler(stats : dict, resultat : ResultatOR)
+  - _moyenne(valeurs : list) : float {static}
+  - _pourcentage(partie : int, total : int) : float {static}
+  - _compter(resultats : list, statut : str) : int {static}
+  - _immobilisation_moyenne(rendus : list) : float
+  - _kpi_facturation() : dict
+}
+
+class GenerateurHtml {
+  + config : Configuration
+  + analyseur : AnalyseurAtelier
+  + contexte : dict
+  + statuts : dict
+  + genere_le : datetime
+  + css : str
+  + page_flux() : str
+  - _boutons_filtre() : str
+  + page_tableau() : str
+  + ecrire() : list[Path]
+  - _page(titre, lien_cle, lien_fichier, contenu) : str
+  - _colonne(code : str) : str
+  - _carte(resultat : ResultatOR) : str
+  - _prix_carte(ordre : OrdreReparation) : str
+  - _euros(valeur : float) : str
+  - _cartes_kpi(kpi : dict) : str
+  - _graphique(stats : dict) : str
+  - _graphique_file(stats : dict) : str
+  - _graphique_ca(points : list) : str
+  - _point_ca(x, y, jour, montant) : str
+  - _graphique_meca(charge : dict) : str
+  - _table_prevision() : str
+  - _table_priorites() : str
+  - _table_anomalies() : str
+}
+
+OrdreReparation "1" *-- "0..*" Mouvement : mouvements
+ChargeurDonnees ..> OrdreReparation : <<create>>
+ChargeurDonnees ..> Mouvement : <<create>>
+ChargeurDonnees "1" o-- "0..*" Anomalie : anomalies
+ChargeurDonnees --> Configuration
+RegleDelai --> Configuration
+RegleDelai --> CalendrierAtelier
+RegleDelai ..> Anomalie : <<create>>
+Mouvement ..> CalendrierAtelier : <<use>>
+AnalyseurAtelier --> RegleDelai
+AnalyseurAtelier --> Configuration
+AnalyseurAtelier "1" o-- "0..*" OrdreReparation : ordres
+AnalyseurAtelier "1" *-- "0..*" ResultatOR : resultats
+ResultatOR "1" --> "1" OrdreReparation : ordre
+ResultatOR "1" o-- "0..*" Anomalie
+GenerateurHtml --> AnalyseurAtelier
+GenerateurHtml --> Configuration
+@enduml

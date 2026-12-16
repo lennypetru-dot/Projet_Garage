@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Excel : fichiers temporaires d'ouverture
+excel/~$*
+~$*
+# Système
+.DS_Store
+Thumbs.db

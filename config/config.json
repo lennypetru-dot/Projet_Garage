@@ -1,0 +1,172 @@
+{
+  "_commentaire": "Paramétrage du traitement Python. Aucune valeur métier n'est codée en dur dans le code : tout se règle ici. Les chemins sont relatifs au dossier de ce fichier.",
+
+  "chemins": {
+    "dossier_donnees": "../donnees/echange",
+    "fichier_ordres": "ordres.csv",
+    "fichier_mouvements": "mouvements.csv",
+    "dossier_sortie": "../web_output",
+    "page_flux": "flux_atelier.html",
+    "page_tableau": "tableau_de_bord.html",
+    "feuille_style": "../python/garage/templates/style.css",
+    "script_filtres": "../python/garage/templates/filtres.js"
+  },
+
+  "_commentaire_montants": "Les montants (prix estimé, facture) sont calculés dans Excel/VBA à partir de la feuille Tarifs et lus ici depuis ordres.csv.",
+  "csv": {
+    "separateur": ";",
+    "_commentaire": "Encodages essayés dans l'ordre : Excel Windows écrit en cp1252, d'autres outils en UTF-8.",
+    "encodages": ["utf-8", "cp1252"],
+    "format_date": "%Y-%m-%d %H:%M"
+  },
+
+  "_commentaire_date_reference": "Date utilisée comme 'maintenant' pour les calculs. Mettre null pour utiliser l'heure réelle de l'ordinateur.",
+  "date_reference": "2026-12-15 10:00",
+
+  "calendrier": {
+    "_commentaire": "Jours ouvrés : 0 = lundi ... 6 = dimanche. Les délais sont comptés en heures d'ouverture.",
+    "jours_ouvres": [0, 1, 2, 3, 4],
+    "plages_horaires": [["08:00", "12:00"], ["13:30", "18:00"]],
+    "jours_max_recherche": 366
+  },
+
+  "etapes": [
+    {"code": "RECEPTION", "libelle": "Réception"},
+    {"code": "DIAGNOSTIC", "libelle": "Diagnostic"},
+    {"code": "ATTENTE_PIECES", "libelle": "Attente pièces"},
+    {"code": "REPARATION", "libelle": "Réparation"},
+    {"code": "CONTROLE", "libelle": "Contrôle qualité"},
+    {"code": "FACTURATION", "libelle": "Facturation"},
+    {"code": "RESTITUE", "libelle": "Restitué"}
+  ],
+  "etape_finale": "RESTITUE",
+  "etape_controle": "CONTROLE",
+  "etape_attente": "ATTENTE_PIECES",
+  "etape_facturation": "FACTURATION",
+  "_commentaire_charge": "Étapes non comptées dans la charge des mécaniciens (le véhicule attend, personne ne travaille dessus).",
+  "etapes_sans_charge": ["ATTENTE_PIECES"],
+  "_commentaire_manquantes": "Anomalie levée quand un véhicule est restitué sans être passé par ces étapes (les autres étapes sautées donnent ETAPE_SAUTEE).",
+  "anomalie_etape_manquante": {"CONTROLE": "SANS_CONTROLE", "FACTURATION": "SANS_FACTURATION"},
+
+  "_commentaire_bareme": "Temps théoriques en heures d'ouverture, par intervention et par étape (barème FICTIF à adapter). 0 = étape non nécessaire pour cette intervention.",
+  "bareme_heures": {
+    "VIDANGE":      {"libelle": "Vidange + filtres",              "RECEPTION": 0.25, "DIAGNOSTIC": 0,   "ATTENTE_PIECES": 0,   "REPARATION": 1.0, "CONTROLE": 0.25, "FACTURATION": 0.25},
+    "REVISION":     {"libelle": "Révision constructeur",          "RECEPTION": 0.25, "DIAGNOSTIC": 0,   "ATTENTE_PIECES": 0,   "REPARATION": 2.5, "CONTROLE": 0.5, "FACTURATION": 0.25},
+    "PLAQUETTES":   {"libelle": "Plaquettes + disques avant",     "RECEPTION": 0.25, "DIAGNOSTIC": 0.5, "ATTENTE_PIECES": 0,   "REPARATION": 1.5, "CONTROLE": 0.5, "FACTURATION": 0.25},
+    "DISTRIBUTION": {"libelle": "Kit distribution + pompe à eau", "RECEPTION": 0.25, "DIAGNOSTIC": 0.5, "ATTENTE_PIECES": 7.5, "REPARATION": 5.0, "CONTROLE": 0.5, "FACTURATION": 0.25},
+    "EMBRAYAGE":    {"libelle": "Kit embrayage",                  "RECEPTION": 0.25, "DIAGNOSTIC": 1.0, "ATTENTE_PIECES": 7.5, "REPARATION": 6.0, "CONTROLE": 0.5, "FACTURATION": 0.25},
+    "DIAG_PANNE":   {"libelle": "Diagnostic panne électronique",  "RECEPTION": 0.25, "DIAGNOSTIC": 2.0, "ATTENTE_PIECES": 0,   "REPARATION": 1.0, "CONTROLE": 0.5, "FACTURATION": 0.25},
+    "PNEUS":        {"libelle": "Remplacement 4 pneus",           "RECEPTION": 0.25, "DIAGNOSTIC": 0,   "ATTENTE_PIECES": 0,   "REPARATION": 1.0, "CONTROLE": 0.25, "FACTURATION": 0.25},
+    "CLIM":         {"libelle": "Recharge climatisation",         "RECEPTION": 0.25, "DIAGNOSTIC": 0.5, "ATTENTE_PIECES": 0,   "REPARATION": 0.75, "CONTROLE": 0.25, "FACTURATION": 0.25}
+  },
+
+  "regles": {
+    "_commentaire": "tolerance_ecart et seuil_critique en fraction (0.15 = 15 %). Marge et attente en heures d'ouverture.",
+    "tolerance_ecart": 0.15,
+    "seuil_critique": 0.5,
+    "seuil_alerte_marge_h": 2.0,
+    "attente_pieces_max_h": 16.0,
+    "critere_goulot": "retard_cumule",
+    "_commentaire_critere": "retard_cumule = somme des dépassements de temps par étape ; file_attente = nombre de véhicules présents dans l'étape",
+    "nb_restitues_affiches": 6,
+    "_commentaire_prevision": "methode_prevision : bareme = fin prévue avec les temps du barème ; coefficient_reel = barème corrigé par le rapport réel/théorique moyen observé sur chaque étape (au moins echantillon_min étapes terminées), borné entre coef_min et coef_max.",
+    "methode_prevision": "coefficient_reel",
+    "echantillon_min": 3,
+    "coef_min": 0.5,
+    "coef_max": 3.0
+  },
+
+  "filtres": [
+    {"code": "tous", "libelle": "Tous"},
+    {"code": "EN_RETARD", "libelle": "En retard"},
+    {"code": "A_RISQUE", "libelle": "À risque"},
+    {"code": "anomalie", "libelle": "Avec anomalie"}
+  ],
+
+  "statuts": {
+    "OK": {"libelle": "Conforme", "couleur": "#1e8e3e"},
+    "DERIVE": {"libelle": "Dérive", "couleur": "#e8a000"},
+    "CRITIQUE": {"libelle": "Critique", "couleur": "#d93025"},
+    "A_L_HEURE": {"libelle": "À l'heure", "couleur": "#1e8e3e"},
+    "A_RISQUE": {"libelle": "À risque", "couleur": "#e8a000"},
+    "EN_RETARD": {"libelle": "En retard", "couleur": "#d93025"},
+    "RESTITUE_A_TEMPS": {"libelle": "Restitué à temps", "couleur": "#5f6368"},
+    "RESTITUE_EN_RETARD": {"libelle": "Restitué en retard", "couleur": "#a50e0e"}
+  },
+
+  "anomalies": {
+    "ETAPE_SAUTEE": "Étape obligatoire sautée",
+    "SANS_CONTROLE": "Restitué sans contrôle qualité",
+    "SANS_FACTURATION": "Restitué sans facturation",
+    "REPRISE": "Retour en arrière (reprise de travail)",
+    "ATTENTE_LONGUE": "Attente pièces trop longue",
+    "DATES_INCOHERENTES": "Dates incohérentes",
+    "OR_INCONNU": "Mouvement sur un OR inconnu",
+    "INTERVENTION_INCONNUE": "Intervention absente du barème",
+    "ETAPE_INCONNUE": "Étape inconnue"
+  },
+
+  "actions": {
+    "RECEPTION": "Accélérer l'accueil : un 2e conseiller à la réception",
+    "DIAGNOSTIC": "Affecter un technicien diagnostic supplémentaire",
+    "ATTENTE_PIECES": "Relancer le fournisseur ou trouver une pièce chez un autre distributeur",
+    "REPARATION": "Réaffecter la voiture à un mécanicien disponible",
+    "CONTROLE": "Faire le contrôle qualité en priorité",
+    "FACTURATION": "Éditer la facture et appeler le client",
+    "PREVENIR_CLIENT": "Prévenir le client du retard"
+  },
+
+  "libelles": {
+    "nom_garage": "Garage Atelier – Suivi des véhicules",
+    "titre_flux": "Flux de l'atelier",
+    "titre_tableau": "Tableau de bord – respect des délais",
+    "lien_flux": "Voir le flux de l'atelier",
+    "lien_tableau": "Voir le tableau de bord",
+    "genere_le": "Page générée le",
+    "source": "Fichiers source",
+    "date_reference": "Calculs à la date du",
+    "kpi_respect": "Respect des délais (restitués)",
+    "kpi_presents": "Véhicules présents",
+    "kpi_retard": "Véhicules en retard",
+    "kpi_risque": "Véhicules à risque",
+    "kpi_goulot": "Étape goulot",
+    "kpi_ecart_moyen": "Écart moyen / théorique",
+    "kpi_ecart_max": "Écart maximum",
+    "kpi_derives": "Étapes en dérive",
+    "kpi_immobilisation": "Immobilisation moyenne",
+    "kpi_ca": "Chiffre d'affaires facturé (TTC)",
+    "kpi_montant_moyen": "Montant moyen par intervention (TTC)",
+    "facture": "Facturé",
+    "estime": "Estimé",
+    "ttc": "TTC",
+    "devise": "€",
+    "graphique": "Temps moyen par étape : théorique vs réel (heures d'ouverture)",
+    "graphique_file": "Véhicules présents par étape",
+    "graphique_ca": "Chiffre d'affaires facturé par jour (TTC)",
+    "aucune_facture": "Aucune facture pour l'instant",
+    "graphique_meca": "Charge par mécanicien (heures d'ouverture)",
+    "vehicules": "véh.",
+    "prevision": "Prévision : coefficient réel / barème par étape",
+    "prevision_bareme": "Prévision faite avec le barème seul (pas assez d'historique ou méthode « bareme »).",
+    "col_coef": "Coefficient appliqué",
+    "col_echantillon": "Étapes terminées observées",
+    "filtrer": "Afficher :",
+    "theorique": "Théorique",
+    "reel": "Réel",
+    "priorites": "Actions prioritaires",
+    "anomalies": "Anomalies détectées",
+    "aucune": "Aucune",
+    "col_or": "OR",
+    "col_vehicule": "Véhicule",
+    "col_etape": "Étape",
+    "col_marge": "Marge (h)",
+    "col_statut": "Statut",
+    "col_action": "Action proposée",
+    "col_type": "Type",
+    "col_detail": "Détail",
+    "dans_etape": "dans l'étape",
+    "marge": "marge",
+    "promis": "promis le",
+    "unite_h": "h"
+  }
+}
