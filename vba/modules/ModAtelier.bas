@@ -303,10 +303,16 @@ End Function
 
 ' Remplace la valeur de "date_reference" dans le texte de config.json par null.
 Public Function TexteConfigHeureReelle(ByVal texte As String) As String
+    TexteConfigHeureReelle = TexteConfigDateReference(texte, "null")
+End Function
+
+' Remplace la valeur de "date_reference" dans le texte de config.json par
+' valeurJson : null, ou une date entre guillemets ("2026-12-15 10:00").
+Public Function TexteConfigDateReference(ByVal texte As String, ByVal valeurJson As String) As String
     Dim debut As Long, deuxPoints As Long, valeurDebut As Long, valeurFin As Long
     debut = InStr(1, texte, Chr$(34) & "date_reference" & Chr$(34))
     If debut = 0 Then
-        TexteConfigHeureReelle = texte
+        TexteConfigDateReference = texte
         Exit Function
     End If
     deuxPoints = InStr(debut, texte, ":")
@@ -317,9 +323,24 @@ Public Function TexteConfigHeureReelle(ByVal texte As String) As String
     If Mid$(texte, valeurDebut, 1) = Chr$(34) Then
         valeurFin = InStr(valeurDebut + 1, texte, Chr$(34))       ' fin de la chaîne
     Else
-        valeurFin = valeurDebut + Len("null") - 1                 ' déjà null
+        valeurFin = valeurDebut + Len("null") - 1                 ' valeur null
     End If
-    TexteConfigHeureReelle = Left$(texte, valeurDebut - 1) & "null" & Mid$(texte, valeurFin + 1)
+    TexteConfigDateReference = Left$(texte, valeurDebut - 1) & valeurJson & Mid$(texte, valeurFin + 1)
+End Function
+
+' Convertit un champ de CSV en valeur de cellule : date "aaaa-mm-jj hh:mm",
+' nombre à point décimal, texte, ou vide.
+Public Function ValeurCSV(ByVal texte As String) As Variant
+    If Len(texte) = 0 Then
+        ValeurCSV = Empty
+    ElseIf texte Like "####-##-## ##:##" Then
+        ValeurCSV = DateSerial(CInt(Left$(texte, 4)), CInt(Mid$(texte, 6, 2)), CInt(Mid$(texte, 9, 2))) + _
+                    TimeSerial(CInt(Mid$(texte, 12, 2)), CInt(Mid$(texte, 15, 2)), 0)
+    ElseIf IsNumeric(Replace(texte, ".", ",")) And texte Like "*#" And Not texte Like "*[A-Za-z]*" Then
+        ValeurCSV = Val(texte)
+    Else
+        ValeurCSV = texte
+    End If
 End Function
 
 ' Montant au format "1 234,50 €".
@@ -378,6 +399,59 @@ Public Sub PreparerDemo(ByVal jourCible As Date)
     DefinirParametre "DateDonneesDemo", Format$(jourCible, "yyyy-mm-dd")
     cheminConfig = CheminAbsolu(Parametre("FichierConfig"))
     EcrireTexteUTF8 cheminConfig, TexteConfigHeureReelle(LireTexteUTF8(cheminConfig))
+End Sub
+
+' Efface toutes les lignes de données d'une feuille (la ligne 1 d'en-têtes est gardée).
+Public Sub ViderFeuille(ByVal nomFeuille As String)
+    Dim ws As Worksheet, derniere As Long
+    Set ws = ThisWorkbook.Worksheets(nomFeuille)
+    derniere = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
+    If derniere >= 2 Then ws.Range(ws.Rows(2), ws.Rows(derniere)).ClearContents
+End Sub
+
+' Recopie un fichier CSV (même format que l'export) dans une feuille, à partir de la ligne 2.
+Public Sub ImporterFeuilleCSV(ByVal nomFeuille As String, ByVal cheminFichier As String)
+    Dim ws As Worksheet, num As Integer, texte As String, champs() As String
+    Dim ligne As Long, colonne As Long
+    Set ws = ThisWorkbook.Worksheets(nomFeuille)
+    num = FreeFile
+    Open cheminFichier For Input As #num
+    If Not EOF(num) Then Line Input #num, texte                  ' en-têtes ignorés
+    ligne = 2
+    Do While Not EOF(num)
+        Line Input #num, texte
+        If Len(texte) > 0 Then
+            champs = Split(texte, Parametre("SeparateurCSV"))
+            For colonne = 0 To UBound(champs)
+                ws.Cells(ligne, colonne + 1).Value = ValeurCSV(champs(colonne))
+            Next colonne
+            ligne = ligne + 1
+        End If
+    Loop
+    Close #num
+End Sub
+
+' Remet l'atelier à zéro. avecDonneesTest = True : recharge les données de test
+' d'origine et remet les calculs Python à leur date fixe (annule « Préparer la démo »).
+' avecDonneesTest = False : atelier vide, calculs Python à l'heure réelle.
+Public Sub ReinitialiserDonnees(ByVal avecDonneesTest As Boolean)
+    Dim dossier As String, cheminConfig As String, dateTest As String
+    ViderFeuille FEUIL_OR
+    ViderFeuille FEUIL_MVT
+    cheminConfig = CheminAbsolu(Parametre("FichierConfig"))
+    If avecDonneesTest Then
+        dossier = CheminAbsolu(Parametre("DossierDonneesTest")) & Application.PathSeparator
+        ImporterFeuilleCSV FEUIL_OR, dossier & Parametre("FichierOrdres")
+        ImporterFeuilleCSV FEUIL_MVT, dossier & Parametre("FichierMouvements")
+        dateTest = Trim$(Replace(Parametre("DateReferenceTest"), "'", ""))
+        If Not dateTest Like "####-##-## ##:##" And IsDate(dateTest) Then
+            dateTest = Format$(CDate(dateTest), "yyyy-mm-dd hh:nn")
+        End If
+        DefinirParametre "DateDonneesDemo", Left$(dateTest, 10)
+        EcrireTexteUTF8 cheminConfig, TexteConfigDateReference(LireTexteUTF8(cheminConfig), Chr$(34) & dateTest & Chr$(34))
+    Else
+        EcrireTexteUTF8 cheminConfig, TexteConfigHeureReelle(LireTexteUTF8(cheminConfig))
+    End If
 End Sub
 
 ' Remplit la feuille Facture pour un OR et l'enregistre en PDF (dossier DossierFactures).
@@ -565,4 +639,20 @@ Public Sub Bouton_PreparerDemo()
     PreparerDemo Date
     ExporterEchange False
     MsgBox "Démo prête. Cliquer ensuite sur le bouton 4 pour régénérer les pages.", vbInformation, "Préparer la démo"
+End Sub
+
+Public Sub Bouton_Reinitialiser()
+    Dim reponse As VbMsgBoxResult
+    reponse = MsgBox("Réinitialiser les données de l'atelier :" & vbCrLf & vbCrLf & _
+                     "OUI : remettre les données de test d'origine" & vbCrLf & _
+                     "        (annule les saisies et le bouton 5) ;" & vbCrLf & _
+                     "NON : tout effacer (atelier vide, heure réelle) ;" & vbCrLf & _
+                     "ANNULER : ne rien changer." & vbCrLf & vbCrLf & _
+                     "Les saisies actuelles seront perdues.", _
+                     vbYesNoCancel + vbExclamation, "Réinitialiser")
+    If reponse = vbCancel Then Exit Sub
+    ReinitialiserDonnees (reponse = vbYes)
+    ExporterEchange False
+    MsgBox "Données réinitialisées. Cliquer sur le bouton 4 pour régénérer les pages.", _
+           vbInformation, "Réinitialiser"
 End Sub

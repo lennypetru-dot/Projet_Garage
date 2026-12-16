@@ -1,4 +1,4 @@
-{
+﻿{
   "_commentaire": "Paramétrage du traitement Python. Aucune valeur métier n'est codée en dur dans le code : tout se règle ici. Les chemins sont relatifs au dossier de ce fichier.",
 
   "chemins": {

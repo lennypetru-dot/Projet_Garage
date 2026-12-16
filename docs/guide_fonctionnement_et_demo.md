@@ -54,7 +54,7 @@ Une intervention n'utilise pas forcément toutes les étapes. Une vidange ne pas
 
 Les en-têtes de la ligne 1 des feuilles OR et Mouvements sont aussi les noms des colonnes des fichiers CSV. **Ne pas les renommer.**
 
-## Les 5 boutons de l'accueil
+## Les 6 boutons de l'accueil
 
 | Bouton | Ce qu'il fait |
 |---|---|
@@ -63,6 +63,7 @@ Les en-têtes de la ligne 1 des feuilles OR et Mouvements sont aussi les noms de
 | 3. Exporter pour Python | Écrit `ordres.csv` et `mouvements.csv` dans `donnees/echange/` |
 | 4. Exporter + générer les pages HTML | Export, puis lancement de `python/main.py`, puis ouverture des 2 pages |
 | 5. Préparer la démo | Décale toutes les dates des données de test à aujourd'hui et passe Python en heure réelle |
+| 6. Réinitialiser les données | **Oui** : recharge les données de test d'origine et remet la date fixe des calculs (annule les saisies et le bouton 5). **Non** : vide l'atelier et passe à l'heure réelle |
 
 # 3. Le VBA
 
@@ -217,7 +218,7 @@ Les deux pages sont **autonomes** : style intégré, graphiques en SVG, aucune b
 
 ## 10 minutes avant
 
-1. Ouvrir `Garage_Atelier.xlsm` et activer les macros.
+1. Ouvrir `Garage_Atelier.xlsm` et activer les macros. Si des essais ont modifié les données : bouton **6** (Oui).
 2. Cliquer sur **5. Préparer la démo**, puis sur **4** : les pages s'ouvrent avec des données du jour.
 3. Garder ouverts : Excel, les 2 pages web, VS Code (pour montrer le code).
 
@@ -272,15 +273,18 @@ Le bouton 5 décale les dates des données de test au jour même et passe les ca
 | 16 | Facture : Annuler | Rien n'est enregistré, la voiture reste à son étape | ☐ |
 | 17 | Facture : valider avec PDF coché | PDF dans `donnees/factures/`, montants dans la feuille OR | ☐ |
 | 18 | Bouton 5 puis bouton 4 | Dates au jour même, pages régénérées | ☐ |
+| 19 | Bouton 6, réponse Oui | Données de test d'origine revenues, `date_reference` remise au 15/12/2026 | ☐ |
 
 # 8. Dépannage
 
 | Symptôme | Solution |
 |---|---|
 | Toutes les voitures sont en retard | Cliquer sur **5. Préparer la démo**, puis sur **4** |
+| Données abîmées par des essais | Bouton **6**, réponse **Oui**, puis bouton **4** |
 | « python n'est pas reconnu » | Feuille Referentiel : `CommandePython` = `py` |
 | « Accès au projet VBA refusé » | Cocher « Accès approuvé au modèle d'objet du projet VBA » (guide d'installation) |
 | « Dossier d'échange introuvable » | Le classeur doit rester dans `Projet_Garage/excel/` |
 | Prix à 0 | `TauxHoraireHT` et `TauxTVA` doivent être écrits avec un point (`65`, `0.2`) |
+| « Erreur 52 » à l'installation | Ancienne version du module d'installation : le classeur dans OneDrive donne une adresse internet. Prendre la dernière version du dépôt |
 | Modification VBA sans effet | Relancer `InstallerProjet`, puis Ctrl+S |
 | Erreur dans un formulaire | Capture du message et de la ligne surlignée en jaune dans l'éditeur VBA |

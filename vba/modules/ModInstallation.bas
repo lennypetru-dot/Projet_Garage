@@ -245,9 +245,10 @@ Private Sub CreerBoutons()
     Next i
     textes = Array("1. Nouvelle entrée de véhicule", "2. Suivi de l'atelier", _
                    "3. Exporter pour Python", "4. Exporter + générer les pages HTML", _
-                   "5. Préparer la démo (dates à aujourd'hui)")
+                   "5. Préparer la démo (dates à aujourd'hui)", _
+                   "6. Réinitialiser les données (retour en arrière)")
     macros = Array("Bouton_NouvelleEntree", "Bouton_SuiviAtelier", "Bouton_Exporter", _
-                   "Bouton_ExporterEtGenerer", "Bouton_PreparerDemo")
+                   "Bouton_ExporterEtGenerer", "Bouton_PreparerDemo", "Bouton_Reinitialiser")
     For i = 0 To UBound(textes)
         Set zone = ws.Range("B" & (6 + 3 * i)).Resize(2, 2)
         Set b = ws.Buttons.Add(zone.Left, zone.Top, zone.Width, zone.Height)
