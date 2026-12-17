@@ -374,33 +374,6 @@ Public Sub DefinirParametre(ByVal nom As String, ByVal valeur As String)
     ws.Cells(trouve.Row, COL_REF_PARAM_VAL).Value = valeur
 End Sub
 
-' Ajoute nbJours à toutes les dates des colonnes indiquées d'une feuille.
-Public Sub DecalerColonnes(ByVal nomFeuille As String, ByVal colonnes As Variant, ByVal nbJours As Long)
-    Dim ws As Worksheet, ligne As Long, colonne As Variant
-    Set ws = ThisWorkbook.Worksheets(nomFeuille)
-    ligne = 2
-    Do While Len(CStr(ws.Cells(ligne, 1).Value)) > 0
-        For Each colonne In colonnes
-            If VarType(ws.Cells(ligne, colonne).Value) = vbDate Then
-                ws.Cells(ligne, colonne).Value = ws.Cells(ligne, colonne).Value + nbJours
-            End If
-        Next colonne
-        ligne = ligne + 1
-    Loop
-End Sub
-
-' Prépare la démo : décale les dates des données au jour indiqué et passe
-' les calculs Python à l'heure réelle (date_reference = null dans config.json).
-Public Sub PreparerDemo(ByVal jourCible As Date)
-    Dim nbJours As Long, cheminConfig As String
-    nbJours = Int(jourCible) - Int(CDate(Parametre("DateDonneesDemo")))
-    DecalerColonnes FEUIL_OR, Array(COL_OR_ENTREE, COL_OR_PROMISE, COL_OR_SORTIE), nbJours
-    DecalerColonnes FEUIL_MVT, Array(COL_MVT_DEBUT, COL_MVT_FIN), nbJours
-    DefinirParametre "DateDonneesDemo", Format$(jourCible, "yyyy-mm-dd")
-    cheminConfig = CheminAbsolu(Parametre("FichierConfig"))
-    EcrireTexteUTF8 cheminConfig, TexteConfigHeureReelle(LireTexteUTF8(cheminConfig))
-End Sub
-
 ' Efface toutes les lignes de données d'une feuille (la ligne 1 d'en-têtes est gardée).
 Public Sub ViderFeuille(ByVal nomFeuille As String)
     Dim ws As Worksheet, derniere As Long
@@ -432,7 +405,7 @@ Public Sub ImporterFeuilleCSV(ByVal nomFeuille As String, ByVal cheminFichier As
 End Sub
 
 ' Remet l'atelier à zéro. avecDonneesTest = True : recharge les données de test
-' d'origine et remet les calculs Python à leur date fixe (annule « Préparer la démo »).
+' d'origine et remet les calculs Python à leur date fixe.
 ' avecDonneesTest = False : atelier vide, calculs Python à l'heure réelle.
 Public Sub ReinitialiserDonnees(ByVal avecDonneesTest As Boolean)
     Dim dossier As String, cheminConfig As String, dateTest As String
@@ -447,7 +420,6 @@ Public Sub ReinitialiserDonnees(ByVal avecDonneesTest As Boolean)
         If Not dateTest Like "####-##-## ##:##" And IsDate(dateTest) Then
             dateTest = Format$(CDate(dateTest), "yyyy-mm-dd hh:nn")
         End If
-        DefinirParametre "DateDonneesDemo", Left$(dateTest, 10)
         EcrireTexteUTF8 cheminConfig, TexteConfigDateReference(LireTexteUTF8(cheminConfig), Chr$(34) & dateTest & Chr$(34))
     Else
         EcrireTexteUTF8 cheminConfig, TexteConfigHeureReelle(LireTexteUTF8(cheminConfig))
@@ -628,24 +600,11 @@ Public Sub Bouton_ExporterEtGenerer()
     LancerTraitementPython True
 End Sub
 
-Public Sub Bouton_PreparerDemo()
-    Dim jours As Long
-    jours = Int(Date) - Int(CDate(Parametre("DateDonneesDemo")))
-    If MsgBox("Préparer la démo :" & vbCrLf & _
-              "- toutes les dates (OR et mouvements) sont décalées de " & jours & " jour(s)" & vbCrLf & _
-              "  pour que les données de test tombent aujourd'hui ;" & vbCrLf & _
-              "- les calculs Python passent à l'heure réelle (config.json)." & vbCrLf & vbCrLf & _
-              "Continuer ?", vbYesNo + vbQuestion, "Préparer la démo") = vbNo Then Exit Sub
-    PreparerDemo Date
-    ExporterEchange False
-    MsgBox "Démo prête. Cliquer ensuite sur le bouton 4 pour régénérer les pages.", vbInformation, "Préparer la démo"
-End Sub
-
 Public Sub Bouton_Reinitialiser()
     Dim reponse As VbMsgBoxResult
     reponse = MsgBox("Réinitialiser les données de l'atelier :" & vbCrLf & vbCrLf & _
                      "OUI : remettre les données de test d'origine" & vbCrLf & _
-                     "        (annule les saisies et le bouton 5) ;" & vbCrLf & _
+                     "        (annule toutes les saisies) ;" & vbCrLf & _
                      "NON : tout effacer (atelier vide, heure réelle) ;" & vbCrLf & _
                      "ANNULER : ne rien changer." & vbCrLf & vbCrLf & _
                      "Les saisies actuelles seront perdues.", _

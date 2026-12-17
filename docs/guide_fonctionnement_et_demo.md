@@ -54,7 +54,7 @@ Une intervention n'utilise pas forcément toutes les étapes. Une vidange ne pas
 
 Les en-têtes de la ligne 1 des feuilles OR et Mouvements sont aussi les noms des colonnes des fichiers CSV. **Ne pas les renommer.**
 
-## Les 6 boutons de l'accueil
+## Les 5 boutons de l'accueil
 
 | Bouton | Ce qu'il fait |
 |---|---|
@@ -62,8 +62,7 @@ Les en-têtes de la ligne 1 des feuilles OR et Mouvements sont aussi les noms de
 | 2. Suivi de l'atelier | Ouvre `frmSuivi` |
 | 3. Exporter pour Python | Écrit `ordres.csv` et `mouvements.csv` dans `donnees/echange/` |
 | 4. Exporter + générer les pages HTML | Export, puis lancement de `python/main.py`, puis ouverture des 2 pages |
-| 5. Préparer la démo | Décale toutes les dates des données de test à aujourd'hui et passe Python en heure réelle |
-| 6. Réinitialiser les données | **Oui** : recharge les données de test d'origine et remet la date fixe des calculs (annule les saisies et le bouton 5). **Non** : vide l'atelier et passe à l'heure réelle |
+| 5. Réinitialiser les données | **Oui** : recharge les données de test d'origine et remet la date fixe des calculs (annule les saisies). **Non** : vide l'atelier et passe à l'heure réelle |
 
 # 3. Le VBA
 
@@ -79,7 +78,7 @@ Tout le code métier VBA est dans ce module. Les formulaires ne font qu'appeler 
 | Prix | `PrixPiecesHT`, `HeuresMO`, `MontantTTC`, `PrixEstimeTTC` | Calculer le prix à partir de la feuille Tarifs |
 | Écriture | `EnregistrerOR`, `EnregistrerMouvement`, `EnregistrerFacture` | Écrire dans les feuilles OR et Mouvements |
 | Échange | `ExporterFeuilleCSV`, `ExporterEchange`, `LancerTraitementPython` | Produire les CSV et lancer Python |
-| Démo et facture | `PreparerDemo`, `DecalerColonnes`, `ExporterFacturePDF` | Décaler les dates, enregistrer une facture PDF |
+| Remise à zéro et facture | `ReinitialiserDonnees`, `ImporterFeuilleCSV`, `ExporterFacturePDF` | Recharger les données de test, enregistrer une facture PDF |
 
 `EnregistrerMouvement` est la procédure centrale. Elle **ferme** le mouvement en cours de la voiture (sa fin = l'heure du nouveau passage), **crée** le nouveau mouvement, puis **met à jour** l'étape et le statut dans la feuille OR.
 
@@ -218,11 +217,11 @@ Les deux pages sont **autonomes** : style intégré, graphiques en SVG, aucune b
 
 ## 10 minutes avant
 
-1. Ouvrir `Garage_Atelier.xlsm` et activer les macros. Si des essais ont modifié les données : bouton **6** (Oui).
-2. Cliquer sur **5. Préparer la démo**, puis sur **4** : les pages s'ouvrent avec des données du jour.
+1. Ouvrir `Garage_Atelier.xlsm` et activer les macros. Si des essais ont modifié les données : bouton **5** (Oui).
+2. Cliquer sur **4** : les pages s'ouvrent.
 3. Garder ouverts : Excel, les 2 pages web, VS Code (pour montrer le code).
 
-Le bouton 5 décale les dates des données de test au jour même et passe les calculs en heure réelle. Les statuts dépendent donc de l'heure de la démo : c'est normal, c'est un calcul en temps réel.
+Les calculs se font à la date fixée par `date_reference` dans `config.json` (15/12/2026 à 10 h) : les statuts des données de test sont donc toujours les mêmes. Une voiture saisie pendant la démo doit avoir une date d'entrée **au plus tard le 15/12/2026 à 10 h**, sinon elle apparaît comme une anomalie de dates.
 
 ## Le scénario (environ 5 minutes)
 
@@ -272,15 +271,14 @@ Le bouton 5 décale les dates des données de test au jour même et passe les ca
 | 15 | Facture : taper un montant négatif ou du texte | Bouton Valider grisé | ☐ |
 | 16 | Facture : Annuler | Rien n'est enregistré, la voiture reste à son étape | ☐ |
 | 17 | Facture : valider avec PDF coché | PDF dans `donnees/factures/`, montants dans la feuille OR | ☐ |
-| 18 | Bouton 5 puis bouton 4 | Dates au jour même, pages régénérées | ☐ |
-| 19 | Bouton 6, réponse Oui | Données de test d'origine revenues, `date_reference` remise au 15/12/2026 | ☐ |
+| 18 | Bouton 5, réponse Oui | Données de test d'origine revenues, `date_reference` remise au 15/12/2026 | ☐ |
 
 # 8. Dépannage
 
 | Symptôme | Solution |
 |---|---|
-| Toutes les voitures sont en retard | Cliquer sur **5. Préparer la démo**, puis sur **4** |
-| Données abîmées par des essais | Bouton **6**, réponse **Oui**, puis bouton **4** |
+| Toutes les voitures sont en retard | `date_reference` est à `null` dans `config.json` : remettre `"2026-12-15 10:00"` (ou bouton **5**, Oui), puis bouton **4** |
+| Données abîmées par des essais | Bouton **5**, réponse **Oui**, puis bouton **4** |
 | « python n'est pas reconnu » | Feuille Referentiel : `CommandePython` = `py` |
 | « Accès au projet VBA refusé » | Cocher « Accès approuvé au modèle d'objet du projet VBA » (guide d'installation) |
 | « Dossier d'échange introuvable » | Le classeur doit rester dans `Projet_Garage/excel/` |

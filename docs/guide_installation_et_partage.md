@@ -49,7 +49,7 @@ Windows bloque les macros des fichiers venus d'Internet.
 
 1. Ouvrir `excel/Garage_Atelier.xlsm` et cliquer sur **Activer le contenu** dans le bandeau jaune.
 2. Appuyer sur **Alt + F8**, choisir **InstallerProjet**, puis **Exécuter**.
-3. Le message « Installation terminée » s'affiche : les 3 formulaires et les 6 boutons de la feuille Accueil sont créés.
+3. Le message « Installation terminée » s'affiche : les 3 formulaires et les 5 boutons de la feuille Accueil sont créés.
 4. **Ctrl + S** pour enregistrer.
 
 <div class="encadre info">
@@ -209,8 +209,8 @@ La page en ligne montre le **dernier traitement envoyé** sur GitHub. Pour la me
 | « python n'est pas reconnu » | Referentiel : `CommandePython` = `py` |
 | « git n'est pas reconnu » | Installer Git puis fermer et rouvrir VS Code (B1) |
 | « Dossier d'échange introuvable » | Le classeur a été sorti du dossier `excel/` |
-| Toutes les voitures sont en retard | Bouton **5. Préparer la démo**, puis bouton **4** |
-| Revenir aux données de départ | Bouton **6**, réponse **Oui**, puis bouton **4** |
+| Toutes les voitures sont en retard | Bouton **5**, réponse **Oui** (remet la date fixe des calculs), puis bouton **4** |
+| Revenir aux données de départ | Bouton **5**, réponse **Oui**, puis bouton **4** |
 | Erreur 52 au lancement de InstallerProjet (dossier OneDrive) | Prendre la dernière version du dépôt : elle retrouve le dossier local de OneDrive |
 | La page en ligne ne change pas | Commit et synchronisation faits ? Attendre 2 minutes, puis recharger (Ctrl + F5) |
 | Conflit Git sur le `.xlsm` | Garder la version de la personne qui a le plus travaillé, et refaire l'autre saisie (C3) |

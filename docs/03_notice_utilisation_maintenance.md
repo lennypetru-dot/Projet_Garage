@@ -29,8 +29,7 @@ author: "Groupe : Lenny Petruzzellis – Noah Da Fonseca – Kilian Poss · ENIM
 | **2. Suivi de l'atelier** | ouvre `frmSuivi` : choisir le véhicule (ou taper une partie de la plaque dans *Rechercher*) ; l'étape suivante est proposée. Choisir le mécanicien, ajuster l'heure, puis *Enregistrer le passage*. Pour facturer, choisir **Facturation** : la fenêtre de facture s'ouvre avec les prix de la feuille Tarifs ; corriger si besoin, puis *Valider la facture* (case *Enregistrer en PDF* cochée : la facture est enregistrée dans `donnees/factures/`). Pour rendre la voiture, choisir **Restitué**. |
 | **3. Exporter pour Python** | écrit `donnees/echange/ordres.csv` et `mouvements.csv`. |
 | **4. Exporter + générer les pages HTML** | export, puis lancement de `python/main.py`, puis ouverture des 2 pages dans le navigateur. Sur la page Flux, les boutons de filtre n'affichent que les véhicules en retard, à risque ou avec une anomalie. |
-| **5. Préparer la démo** | décale toutes les dates des données de test pour qu'elles tombent aujourd'hui et passe `date_reference` à `null` (heure réelle). À faire avant une démo, puis bouton 4. |
-| **6. Réinitialiser les données** | Oui : recharge les données de test de `donnees/tests/scenario_demo` et remet `date_reference` à sa date fixe (annule les saisies et le bouton 5). Non : vide l'atelier et passe à l'heure réelle. |
+| **5. Réinitialiser les données** | Oui : recharge les données de test de `donnees/tests/scenario_demo` et remet `date_reference` à sa date fixe (annule les saisies). Non : vide l'atelier et passe à l'heure réelle. |
 
 Les messages des formulaires en direct :
 

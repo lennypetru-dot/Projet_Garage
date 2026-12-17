@@ -55,7 +55,7 @@ Projet_Garage/
 
 1. Ouvrir `excel/Garage_Atelier.xlsm` et activer les macros.
 2. Autoriser l'accès au projet VBA (voir la notice, A.2), puis `Alt+F8` > **InstallerProjet**, puis `Ctrl+S`.
-3. Utiliser les boutons de la feuille **Accueil**. Avant une démo : bouton **5. Préparer la démo** puis bouton **4**. Pour revenir aux données de départ : bouton **6** (Oui).
+3. Utiliser les boutons de la feuille **Accueil**. Pour revenir aux données de départ : bouton **5. Réinitialiser les données** (Oui), puis bouton **4**.
 
 Guide complet : `docs/guide_installation_et_partage.pdf` (installation, GitHub, lien du professeur) et `docs/guide_fonctionnement_et_demo.pdf`.
 
@@ -75,4 +75,4 @@ Les tests tournent automatiquement sur GitHub à chaque push (onglet **Actions**
 
 ## Données
 
-Toutes les données (véhicules, clients, barème) sont **fictives**. Les calculs de démo sont faits à la date fixée par `date_reference` dans `config.json` (mettre `null` pour l'heure réelle, ce que fait le bouton 5).
+Toutes les données (véhicules, clients, barème) sont **fictives**. Les calculs de démo sont faits à la date fixée par `date_reference` dans `config.json` (mettre `null` pour l'heure réelle).
